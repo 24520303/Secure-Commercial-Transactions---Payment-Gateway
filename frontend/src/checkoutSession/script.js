@@ -6,7 +6,7 @@ const PRODUCTS = [
 ]
 
 // Provided access token (use exactly as given)
-const ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjAxOWU3ZTcxLTNmOTgtNzM2Zi05N2ZmLWJlNGE1MGQ0ZjRjYiIsImVtYWlsIjoiYWJjQGdtYWlsLmNvbSIsImlhdCI6MTc4MDI0NjIwNiwiZXhwIjoxNzgwMzMyNjA2fQ.OfhtLTJDTTGsKw0VBAY_lJ4HEny7T4IZ12w9F6KNPrU'
+const ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjAxOWU3ZTcxLTNmOTgtNzM2Zi05N2ZmLWJlNGE1MGQ0ZjRjYiIsImVtYWlsIjoiYWJjQGdtYWlsLmNvbSIsImlhdCI6MTc4MDMyNTkyOCwiZXhwIjoxNzgwNDEyMzI4fQ.HyRJv0sdfYQ3qoFtyHUiJ-uys5Oxe0zpXsM0t3aHXE4'
 
 function el(id){ return document.getElementById(id) }
 
@@ -36,8 +36,11 @@ async function createCheckoutSession(){
   resultEl.textContent = 'Đang tạo checkout session...'
   el('createSession').disabled = true
 
+  const PAY_URL = 'http://localhost:8080'
+
   try {
-    const resp = await fetch('/api/orders/checkout-session', {
+    console.log(ACCESS_TOKEN)
+    const resp = await fetch(`${PAY_URL}/api/orders/checkout-session`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -51,6 +54,16 @@ async function createCheckoutSession(){
       resultEl.textContent = `Lỗi: ${data?.message || resp.statusText}`
     } else {
       resultEl.textContent = `Thành công: ${data?.message || 'Checkout session created.'}`
+      console.log(resultEl)
+      // Điều hướng sang trang thanh toán với session ID và số tiền
+      setTimeout(() => {
+        const params = new URLSearchParams({
+          sessionId: data.checkoutSessionId,
+          totalAmount: data.totalAmount,
+          clientSecret: data.clientSecret
+        })
+        window.location.href = `../checkoutPage/index.html?${params.toString()}`
+      }, 1000)
     }
   } catch (err) {
     resultEl.textContent = `Lỗi kết nối: ${err.message || err}`

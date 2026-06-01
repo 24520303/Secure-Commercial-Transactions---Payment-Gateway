@@ -10,12 +10,15 @@ export const createCheckoutSessionAndPaymentIntent = async ( req: AuthRequest, r
         const checkoutSessionData = createCheckoutSessionSchema.parse(req.body)
         const buyerId = req.headers['x-user-id']!;
 
-        const checkoutSessionId = await checkoutService.createCheckoutSeesion(buyerId, checkoutSessionData)
+        const checkoutSession = await checkoutService.createCheckoutSeesion(buyerId, checkoutSessionData)
 
-        await checkoutService.callCreatePaymentIntent(checkoutSessionId)
+        const paymentIntent = await checkoutService.callCreatePaymentIntent(checkoutSession.id)
 
         return res.status(201).json({
-            message: 'Tạo Checkout session thành công!'
+            message: 'Tạo Checkout session thành công!',
+            checkoutSessionId: checkoutSession.id,
+            totalAmount: Number(checkoutSession.total_amount),
+            clientSecret: paymentIntent.clientSecret,
         })
     } catch (error) {
         console.log(error)

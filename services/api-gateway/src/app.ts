@@ -6,7 +6,13 @@ import https from 'https';
 import fs from 'fs';
 
 const app = express();
-app.use(cors());
+// app.use(cors({
+//   origin: '*', // hoặc domain frontend cụ thể
+//   allowedHeaders: ['Content-Type', 'Authorization'],
+//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+//   credentials: true,
+// }));
+app.use(cors())
 
 const JWT_SECRET = process.env.JWT_SECRET || 'PhuongThanhDo_BiThuat_2026';
 

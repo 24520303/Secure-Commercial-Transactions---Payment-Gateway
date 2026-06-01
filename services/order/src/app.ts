@@ -5,7 +5,7 @@ import https from 'https'
 import fs from 'fs'
 dotenv.config()
 
-
+import orderRoute from './routes/orderRoute'
 
 const app = express();
 app.use(express.json());
@@ -14,7 +14,7 @@ app.use(cors())
 
 
 
-
+app.use('/api/orders', orderRoute)
 
 app.get('/api/orders/health', (req, res) => {
   res.status(200).json({ status: 'Order: UP', timestamp: new Date().toISOString() });

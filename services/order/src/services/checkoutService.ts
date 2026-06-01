@@ -1,4 +1,6 @@
-
+import axios from 'axios';
+import https from 'https';
+import fs from 'fs';
 
 import { prisma } from "../config/prisma"
 import { createCheckoutSessionSchema, createPaymentIntentSchema } from "../schemas/checkoutSchema"
@@ -97,11 +99,12 @@ export const createCheckoutSeesion = async (
             currency: 'vnd',
             status: 'pending',
             sellerBreakdowns: cartSnapshot.sellerBreakdowns,
-            expires_at: new Date() + '15m'
+            expires_at: new Date(Date.now() + 15 * 60 * 1000)
         },
 
         select: {
-            id: true
+            id: true,
+            total_amount: true
         }
     })
 
@@ -109,7 +112,20 @@ export const createCheckoutSeesion = async (
         throw new Error ('Tạo Checkout sesion thất bại.')
     }
 
-    return checkoutSession.id
+    return checkoutSession
+}
+
+// Khởi tạo 1 lần ở ngoài function, không tạo lại mỗi request
+let paymentHttpsAgent: https.Agent | undefined;
+
+if (process.env.ORDER_PAYMENT_USE_MTLS === 'true') {
+    const CERT_DIR = process.env.ORDER_CERT_DIR || '/app/certs';
+    paymentHttpsAgent = new https.Agent({
+        key:  fs.readFileSync(`${CERT_DIR}/order.key`),
+        cert: fs.readFileSync(`${CERT_DIR}/order.crt`),
+        ca:   fs.readFileSync(`${CERT_DIR}/ca.crt`),
+        rejectUnauthorized: true,
+    });
 }
 
 export const callCreatePaymentIntent = async (checkoutSessionId: string) => {
@@ -141,36 +157,22 @@ export const callCreatePaymentIntent = async (checkoutSessionId: string) => {
         // Create HTTPS agent with client certs if payment uses HTTPS
         let agent: any = undefined;
         const paymentUrl = process.env.PAYMENT_SERVICE_URL || 'https://payment-orchestrator:8083';
-        if (paymentUrl.startsWith('https') && process.env.ORDER_PAYMENT_USE_MTLS === 'true') {
-            const https = await import('https');
-            const fs = await import('fs');
-            try {
-                const CERT_DIR = process.env.ORDER_CERT_DIR || '/app/certs';
-                const key = fs.readFileSync(`${CERT_DIR}/order.key`);
-                const cert = fs.readFileSync(`${CERT_DIR}/order.crt`);
-                const ca = fs.readFileSync(`${CERT_DIR}/ca.crt`);
-                agent = new https.Agent({ key, cert, ca, rejectUnauthorized: true });
-            } catch (certErr) {
-                console.warn('Order: failed to create mTLS agent for Payment', certErr);
-            }
-        }
 
-        const response = await fetch(`${paymentUrl}/api/payment/payment-intent`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data),
-            ...(agent && { agent })
-        })
+        try {
+            const response = await axios.post(
+                `${paymentUrl}/api/payment/payment-intent`,
+                data,
+                {
+                    headers: { 'Content-Type': 'application/json' },
+                    httpsAgent: paymentHttpsAgent,  // ← axios dùng httpsAgent, không phải agent
+                }
+            );
 
-        if (!response.ok) {
-            const error = await response.json()
-            console.log(error.message)
+            return response.data
+        } catch (error) {
+            console.log(error)
             throw new Error('Gọi API tạo Payment intent thất bại!')
         }
-
-        return response.json()
     } catch (err) {
         console.error('Error calling payment service:', err);
         throw new Error('Gọi API tạo Payment intent thất bại!')
