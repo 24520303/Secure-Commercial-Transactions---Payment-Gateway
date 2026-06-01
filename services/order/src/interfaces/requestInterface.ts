@@ -1,7 +1,7 @@
 import { Request } from "express"
 
 export interface AuthRequest extends Request {
-    user: {
-        id: string
+    headers: Request['headers'] & {
+        'x-user-id'?: string
     }
 }

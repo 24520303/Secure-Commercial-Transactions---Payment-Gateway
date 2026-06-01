@@ -5,10 +5,11 @@ import * as orderService from '../services/orderService'
 import { createCheckoutSessionSchema } from "../schemas/checkoutSchema";
 import { AuthRequest } from "../interfaces/requestInterface";
 
-export const createCheckoutSessionAnd = async ( req: AuthRequest, res: Response ) => {
+export const createCheckoutSessionAndPaymentIntent = async ( req: AuthRequest, res: Response ) => {
     try {
         const checkoutSessionData = createCheckoutSessionSchema.parse(req.body)
-        const buyerId = req.user.id
+        const buyerId = req.headers['x-user-id']!;
+
         const checkoutSessionId = await checkoutService.createCheckoutSeesion(buyerId, checkoutSessionData)
 
         await checkoutService.callCreatePaymentIntent(checkoutSessionId)

@@ -54,7 +54,7 @@ model products {
 model orders {
     id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
     buyer_id String @db.Uuid
-    seller_id String
+    seller_id String @db.Uuid
     status order_status @default(pending)
     total_amount BigInt
     currency String

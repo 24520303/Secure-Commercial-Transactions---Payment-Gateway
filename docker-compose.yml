@@ -19,9 +19,15 @@ services:
       - PORT=8080
       - JWT_SECRET=PhuongThanhDo_BiThuat_2026
       - AUTH_SERVICE_URL=http://auth:8081
-      - ORDER_SERVICE_URL=http://order:8082
+      - ORDER_SERVICE_URL=https://order:8082
       - PAYMENT_SERVICE_URL=http://payment-orchestrator:8083
+      - API_GATEWAY_CERT_DIR=/app/certs
+      - ORDER_USE_MTLS=true
     restart: unless-stopped
+    volumes:
+      - ./infra/certs/ca/ca.crt:/app/certs/ca.crt:ro
+      - ./infra/certs/services/api-gateway/api-gateway.crt:/app/certs/api-gateway.crt:ro
+      - ./infra/certs/services/api-gateway/api-gateway.key:/app/certs/api-gateway.key:ro
 
   auth:
     container_name: auth
@@ -34,8 +40,10 @@ services:
       - PORT=8081
       - DATABASE_URL=postgres://postgres:auth_password@auth_db:5432/auth_db
       - JWT_SECRET=PhuongThanhDo_BiThuat_2026
-    ports:
-      - "8081:8081"
+    # ports:
+    #   - "8081:8081"
+    expose:
+      - 8081
     depends_on:
       - auth_db
     restart: unless-stopped
@@ -64,8 +72,17 @@ services:
         DATABASE_URL: ${ORDER_DB_URL}
     environment:
       - DATABASE_URL=${ORDER_DB_URL}
-    ports:
-      - "8082:8082"
+      - ORDER_CERT_DIR=/app/certs
+      - ORDER_REQUIRE_CLIENT_CERT=true
+      - ORDER_ALLOW_FALLBACK_HTTP=false
+      - PAYMENT_SERVICE_URL=https://payment-orchestrator:8083
+      - ORDER_PAYMENT_USE_MTLS=true
+    expose:
+      - 8082
+    volumes:
+      - ./infra/certs/ca/ca.crt:/app/certs/ca.crt:ro
+      - ./infra/certs/services/order/order.crt:/app/certs/order.crt:ro
+      - ./infra/certs/services/order/order.key:/app/certs/order.key:ro
     depends_on:
       - order_db
     restart: unless-stopped
@@ -84,8 +101,15 @@ services:
       - DATABASE_URL=${PAYMENT_DB_URL}
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - PAYMENT_CERT_DIR=/app/certs
+      - PAYMENT_REQUIRE_CLIENT_CERT=true
+      - PAYMENT_ALLOW_FALLBACK_HTTP=false
     ports:
       - "8083:8083"
+    volumes:
+      - ./infra/certs/ca/ca.crt:/app/certs/ca.crt:ro
+      - ./infra/certs/services/payment/payment.crt:/app/certs/payment.crt:ro
+      - ./infra/certs/services/payment/payment.key:/app/certs/payment.key:ro
     depends_on:
       - payment_orchestrator_db
     restart: unless-stopped
@@ -102,7 +126,7 @@ services:
     volumes:
       - order_db:/var/lib/postgresql/data
     ports:
-      - "5431:5431"
+      - "5431:5432"
 
 
   payment_orchestrator_db:

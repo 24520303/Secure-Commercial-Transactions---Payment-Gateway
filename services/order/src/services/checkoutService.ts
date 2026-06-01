@@ -136,22 +136,45 @@ export const callCreatePaymentIntent = async (checkoutSessionId: string) => {
         sellerBreakdowns: sellerBreakdownsForPayment
     }
 
-    // Gọi sang payment service
-    const response = await fetch(`${process.env.PAYMENT_SERVICE_URL}/api/payment/payment-intent`, {
-        method: 'POST',
-        headers: {
-            'Content-Type':  'application/json',
-        },
-        body: JSON.stringify(data)
-    })
+    // Gọi sang payment service with mTLS
+    try {
+        // Create HTTPS agent with client certs if payment uses HTTPS
+        let agent: any = undefined;
+        const paymentUrl = process.env.PAYMENT_SERVICE_URL || 'https://payment-orchestrator:8083';
+        if (paymentUrl.startsWith('https') && process.env.ORDER_PAYMENT_USE_MTLS === 'true') {
+            const https = await import('https');
+            const fs = await import('fs');
+            try {
+                const CERT_DIR = process.env.ORDER_CERT_DIR || '/app/certs';
+                const key = fs.readFileSync(`${CERT_DIR}/order.key`);
+                const cert = fs.readFileSync(`${CERT_DIR}/order.crt`);
+                const ca = fs.readFileSync(`${CERT_DIR}/ca.crt`);
+                agent = new https.Agent({ key, cert, ca, rejectUnauthorized: true });
+            } catch (certErr) {
+                console.warn('Order: failed to create mTLS agent for Payment', certErr);
+            }
+        }
 
-    if (!response.ok) {
-        const error = await response.json()
-        console.log(error.message)
-        throw new Error ('Gọi API tạo Payment intent thất bại!')
+        const response = await fetch(`${paymentUrl}/api/payment/payment-intent`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+            ...(agent && { agent })
+        })
+
+        if (!response.ok) {
+            const error = await response.json()
+            console.log(error.message)
+            throw new Error('Gọi API tạo Payment intent thất bại!')
+        }
+
+        return response.json()
+    } catch (err) {
+        console.error('Error calling payment service:', err);
+        throw new Error('Gọi API tạo Payment intent thất bại!')
     }
-
-    return response.json()
 }
 
 export const updateCheckoutSessionStatus = async (checkouSessionId: string, status: string) => {
