@@ -3,6 +3,7 @@ import dotenv from 'dotenv'
 import cors from 'cors'
 import https from 'https'
 import fs from 'fs'
+import http from 'http'
 dotenv.config()
 
 import paymentRoute from './routes/paymentRoute'
@@ -45,28 +46,53 @@ const PORT = Number(process.env.PORT) || 8083;
 const CERT_DIR = process.env.PAYMENT_CERT_DIR || '/app/certs';
 
 // Create HTTPS server; allow unauthenticated TLS connections and enforce mTLS per-route.
+// try {
+//   const key = fs.readFileSync(`${CERT_DIR}/payment.key`);
+//   const cert = fs.readFileSync(`${CERT_DIR}/payment.crt`);
+//   const ca = fs.readFileSync(`${CERT_DIR}/ca.crt`);
+
+//   const server = https.createServer({
+//     key,
+//     cert,
+//     ca,
+//     requestCert: true,
+//     rejectUnauthorized: false,
+//   }, app);
+
+//   server.listen(PORT, () => {
+//     console.log(`Service Payment Orchestrator (mTLS) running on port ${PORT}`);
+//   });
+// } catch (err) {
+//   console.error('Failed to start HTTPS server for Payment service:', err);
+//   const FALLBACK = process.env.PAYMENT_ALLOW_FALLBACK_HTTP === 'true';
+//   if (FALLBACK) {
+//     app.listen(PORT, () => console.log(`Payment running (HTTP fallback) on ${PORT}`));
+//   } else {
+//     process.exit(1);
+//   }
+// }
+
 try {
   const key = fs.readFileSync(`${CERT_DIR}/payment.key`);
   const cert = fs.readFileSync(`${CERT_DIR}/payment.crt`);
   const ca = fs.readFileSync(`${CERT_DIR}/ca.crt`);
 
-  const server = https.createServer({
-    key,
-    cert,
-    ca,
+  const httpsServer = https.createServer({
+    key, cert, ca,
     requestCert: true,
     rejectUnauthorized: false,
   }, app);
 
-  server.listen(PORT, () => {
-    console.log(`Service Payment Orchestrator (mTLS) running on port ${PORT}`);
+  httpsServer.listen(PORT, () => {
+    console.log(`[mTLS] Payment Orchestrator running on secure port ${PORT}`);
   });
 } catch (err) {
-  console.error('Failed to start HTTPS server for Payment service:', err);
-  const FALLBACK = process.env.PAYMENT_ALLOW_FALLBACK_HTTP === 'true';
-  if (FALLBACK) {
-    app.listen(PORT, () => console.log(`Payment running (HTTP fallback) on ${PORT}`));
-  } else {
-    process.exit(1);
-  }
+  console.error('Failed to start HTTPS server:', err);
 }
+
+// 2. Khởi tạo thêm HTTP Server phụ (Không SSL/TLS) chạy ở port 8089
+const httpServer = http.createServer(app);
+const HTTP_PORT = 8089
+httpServer.listen(HTTP_PORT, () => {
+  console.log(`[HTTP] Webhook Listener running on plain port ${HTTP_PORT}`);
+});

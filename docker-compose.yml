@@ -150,5 +150,5 @@ services:
     command: >
       listen
       --api-key ${STRIPE_SECRET_KEY}
-      --forward-to http://payment_orchestrator:8083/api/stripe-webhook
+      --forward-to http://payment_orchestrator:8089/api/stripe-webhook
   

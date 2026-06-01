@@ -71,47 +71,6 @@ form.addEventListener('submit', async (event) => {
     setLoading(true);
 
     const nameInput = document.getElementById('cardholder-name').value;
-
-    // // Bước A: Tạo PaymentMethod từ thông tin thẻ vừa nhập
-    // const { paymentMethod, error } = await stripe.createPaymentMethod({
-    //     type: 'card',
-    //     card: card,
-    //     billing_details: {
-    //         name: nameInput,
-    //     },
-    // });
-
-    // if (error) {
-    //     // Có lỗi từ phía Stripe (Ví dụ: thẻ hết hạn, sai số...)
-    //     const errorElement = document.getElementById('card-errors');
-    //     errorElement.textContent = error.message;
-    //     setLoading(false);
-    // } else {
-        
-        // console.log('Tạo PaymentMethod thành công:', paymentMethod.id);
-
-        // const response = await fetch(`${serverUrl}/api/payment/payment-intent`, {
-        //     method: 'POST',
-        //     headers: {
-        //         'Content-Type': 'application/json',
-        //         'Authorization': `Bearer ${ACCESS_TOKEN}`
-        //     },
-        //     body: JSON.stringify({ 
-        //         paymentMethodId: paymentMethod.id,
-        //         userId: '01903b6e-34a5-7b8a-8d3f-4e2c1a9f5d7b',
-        //         orderIds: [
-        //             checkoutSessionId,
-        //         ],
-        //         amount: totalAmount,
-        //         currency: 'vnd'
-        //     })
-        // })
-        // const data = await response.json()
-        // if(!data) {
-        //     console.log('Không có response')
-        // } else {
-        //     console.log(data)
-        // }
         
         console.log(clientSecret)
         const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
