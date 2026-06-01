@@ -1,0 +1,254 @@
+/* Global reset */
+* {
+    box-sizing: border-box;
+    font-family: Segoe UI, Roboto, Arial, sans-serif
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0
+}
+
+body {
+    background: #f7f9fc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px
+}
+
+.page-bg {
+    width: 100%;
+    display: flex;
+    justify-content: center
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 18px 60px rgba(15, 23, 42, 0.12);
+}
+
+.brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px
+}
+
+.brand-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: #eef2ff;
+    color: #3458f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 10px 24px rgba(52, 88, 241, 0.08)
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827
+}
+
+.brand-text {
+    font-size: 14px;
+    color: #6b7280;
+    margin-top: 2px
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    background: #f3f6fb;
+    padding: 6px;
+    border-radius: 14px;
+    margin-bottom: 24px
+}
+
+.tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    padding: 14px 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease
+}
+
+.tab.active {
+    background: #e7edff;
+    color: #1d2cd1;
+    box-shadow: inset 0 0 0 1px rgba(84, 105, 212, 0.18)
+}
+
+.tab:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(84, 105, 212, 0.14)
+}
+
+.tab-content {
+    display: grid
+}
+
+.tab-panel {
+    display: none;
+    gap: 16px
+}
+
+.tab-panel.active {
+    display: grid
+}
+
+label {
+    font-size: 13px;
+    color: #334155;
+    font-weight: 600
+}
+
+input[type=email],
+input[type=password] {
+    width: 100%;
+    padding: 14px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    background: #f8fafc;
+    font-size: 15px;
+    color: #111827;
+    transition: border-color .2s ease, box-shadow .2s ease
+}
+
+input[type=email]:focus,
+input[type=password]:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12)
+}
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter .2s ease
+}
+
+.btn.primary {
+    background: #3b82f6;
+    color: #ffffff
+}
+
+.btn.secondary {
+    background: #e0e7ff;
+    color: #1e293b
+}
+
+.btn:hover {
+    filter: brightness(1.03)
+}
+
+.error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 6px
+}
+
+@media (max-width:460px) {
+    .auth-card {
+        padding: 22px;
+        border-radius: 18px
+    }
+
+    .brand-name {
+        font-size: 18px
+    }
+
+    .tab {
+        font-size: 14px;
+        padding: 12px 10px
+    }
+
+    .btn {
+        padding: 12px
+    }
+}
+
+.dashboard-bg {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f7f9fc;
+}
+
+.dashboard-card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+    padding: 36px;
+}
+
+.dashboard-card h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    color: #111827;
+}
+
+.dashboard-card p {
+    margin: 0 0 24px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.dashboard-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn.logout {
+    background: #f97316;
+    color: #ffffff;
+}
+
+.btn.secondary.logout {
+    background: #f97316;
+    color: #ffffff;
+}
+
+.dashboard-info {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    color: #334155;
+    margin-bottom: 20px;
+}
+
+.dashboard-info strong {
+    color: #111827;
+}
+
+@media (max-width:460px) {
+    .dashboard-card {
+        padding: 24px;
+    }
+}

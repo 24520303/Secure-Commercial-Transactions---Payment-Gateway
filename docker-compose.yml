@@ -14,7 +14,7 @@ services:
       context: ./services/api-gateway
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - "9000:8080"
     environment:
       - PORT=8080
       - JWT_SECRET=PhuongThanhDo_BiThuat_2026
