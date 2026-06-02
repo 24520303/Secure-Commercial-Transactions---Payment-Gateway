@@ -28,9 +28,9 @@ export const createCheckoutSessionAndPaymentIntent = async ( req: AuthRequest, r
     }
 }
 
-export const handlePaymentCall = async ( req: AuthRequest, res: Response ) => {
+export const handlePaymentCall = async ( req: Request, res: Response ) => {
     try {
-        
+        const 
 
     } catch (error) {
         

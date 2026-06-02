@@ -6,3 +6,5 @@ export const createCheckoutSessionSchema = z.object({
 }).array()
 
 export type createPaymentIntentSchema = z.infer<typeof createCheckoutSessionSchema>
+
+// export const updateCheckoutSessionSchema 
