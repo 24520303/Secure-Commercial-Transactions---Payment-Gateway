@@ -1,4 +1,7 @@
 import { stripe } from '../config/stripe'
+import axios from 'axios';
+import https from 'https';
+import fs from 'fs';
 
 import { createPaymentIntentSchema } from '../schemas/paymentSchema';
 import { prisma } from '../config/prisma'
@@ -79,3 +82,39 @@ export const createPaymentIntent = async ( data: createPaymentIntentSchema ) => 
     return paymentIntent;
 }
 
+
+let paymentHttpsAgent: https.Agent | undefined;
+if (process.env.ORDER_PAYMENT_USE_MTLS === 'true') {
+    const CERT_DIR = process.env.ORDER_CERT_DIR || '/app/certs';
+    paymentHttpsAgent = new https.Agent({
+        key:  fs.readFileSync(`${CERT_DIR}/payment.key`),
+        cert: fs.readFileSync(`${CERT_DIR}/payment.crt`),
+        ca:   fs.readFileSync(`${CERT_DIR}/ca.crt`),
+        rejectUnauthorized: true,
+    });
+}
+
+export const callUpdateCheckoutSession = async (checkoutSessionId: string, transactionStatus: string) => {
+    const data = {
+        checkoutSessionId: checkoutSessionId,
+        transactionStatus: transactionStatus
+    }
+
+    try {
+        const orderUrl = process.env.PAYMENT_SERVICE_URL || 'https://order:8082'
+        const response = await axios.post(
+            `${orderUrl}/api/payment/payment-intent`,
+            data,
+            {
+                headers: { 'Content-Type': 'application/json' },
+                httpsAgent: paymentHttpsAgent,  // ← axios dùng httpsAgent, không phải agent
+            }
+        );
+
+        return true
+
+    } catch (error) {
+        console.log(error)
+        throw new Error('Gọi API cập nhật Order thất bại!')
+    }
+}
