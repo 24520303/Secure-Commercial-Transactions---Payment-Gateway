@@ -4,10 +4,21 @@ volumes:
   auth_db:
   order_db:
   payment_orchestrator_db:
-  stripe_cli:
-  payment-orchestrator:
 
 services:
+  webserver:
+    container_name: webserver
+    build:
+      context: ./infra/apache
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend/src:/usr/local/apache2/htdocs:ro
+      - ./infra/certs/webserver/sctapg.crt:/usr/local/apache2/conf/ssl/sctapg.crt:ro
+      - ./infra/certs/webserver/sctapg.key:/usr/local/apache2/conf/ssl/sctapg.key:ro
+
   api-gateway:
     container_name: api_gateway
     build:
@@ -25,7 +36,7 @@ services:
       - ORDER_USE_MTLS=true
     restart: unless-stopped
     volumes:
-      - ./infra/certs/ca/ca.crt:/app/certs/ca.crt:ro
+      - ./infra/certs/services/ca/ca.crt:/app/certs/ca.crt:ro
       - ./infra/certs/services/api-gateway/api-gateway.crt:/app/certs/api-gateway.crt:ro
       - ./infra/certs/services/api-gateway/api-gateway.key:/app/certs/api-gateway.key:ro
 
@@ -80,7 +91,7 @@ services:
     expose:
       - 8082
     volumes:
-      - ./infra/certs/ca/ca.crt:/app/certs/ca.crt:ro
+      - ./infra/certs/services/ca/ca.crt:/app/certs/ca.crt:ro
       - ./infra/certs/services/order/order.crt:/app/certs/order.crt:ro
       - ./infra/certs/services/order/order.key:/app/certs/order.key:ro
     depends_on:
@@ -107,7 +118,7 @@ services:
     ports:
       - "8083:8083"
     volumes:
-      - ./infra/certs/ca/ca.crt:/app/certs/ca.crt:ro
+      - ./infra/certs/services/ca/ca.crt:/app/certs/ca.crt:ro
       - ./infra/certs/services/payment/payment.crt:/app/certs/payment.crt:ro
       - ./infra/certs/services/payment/payment.key:/app/certs/payment.key:ro
     depends_on:
