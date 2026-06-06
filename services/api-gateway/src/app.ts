@@ -6,19 +6,13 @@ import https from 'https';
 import fs from 'fs';
 
 const app = express();
-// app.use(cors({
-//   origin: '*', // hoặc domain frontend cụ thể
-//   allowedHeaders: ['Content-Type', 'Authorization'],
-//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-//   credentials: true,
-// }));
 app.use(cors())
 
 const JWT_SECRET = process.env.JWT_SECRET || 'PhuongThanhDo_BiThuat_2026';
 
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://auth:8081';
 const ORDER_SERVICE_URL = process.env.ORDER_SERVICE_URL || 'https://order:8082';
-const PAYMENT_SERVICE_URL = process.env.PAYMENT_SERVICE_URL || 'http://payment-orchestrator:8083';
+const PAYMENT_SERVICE_URL = process.env.PAYMENT_SERVICE_URL || 'https://payment-orchestrator:8083';
 
 // mTLS client agent for calling order service
 let orderAgent: https.Agent | undefined;
