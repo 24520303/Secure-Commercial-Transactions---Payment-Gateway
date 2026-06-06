@@ -57,7 +57,7 @@ export const createPaymentIntent = async ( data: createPaymentIntentSchema ) => 
                 userId: data.userId,
                 checkoutSessionId: data.checkoutSessionId,
                 paymentTransactionId: paymentTransaction.id,
-                sellerBreakdowns: data.sellerBreakdowns.join(',')
+                cartSnapshot: JSON.stringify(data.cartSnapshot),
             },
             automatic_payment_methods: { enabled: true },
         },

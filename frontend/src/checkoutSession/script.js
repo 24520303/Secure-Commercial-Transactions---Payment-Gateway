@@ -1,12 +1,11 @@
 // Static product list (IDs are example UUIDs — replace with real product IDs if available)
 const PRODUCTS = [
-  { id: '019e7f1b-4aad-7bc4-813b-cfd8fab45a19', name: 'Áo thun Cotton', price: 199000 },
-  { id: '019e7f1b-981e-75c1-859b-00a049503955', name: 'Quần jean xanh', price: 399000 },
-  { id: '019e7f1b-df95-7a04-8763-7dc4f344bdc4', name: 'Giày thể thao', price: 799000 }
+  { id: '019e9dd6-087c-702f-b104-27c77bda625f', name: 'Áo thun Cotton', price: 199000 },
+  { id: '019e9dd6-3e48-77f8-b059-f622d718237d', name: 'Quần jean xanh', price: 399000 },
 ]
 
 // Provided access token (use exactly as given)
-const ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjAxOWU3ZTcxLTNmOTgtNzM2Zi05N2ZmLWJlNGE1MGQ0ZjRjYiIsImVtYWlsIjoiYWJjQGdtYWlsLmNvbSIsImlhdCI6MTc4MDMyNTkyOCwiZXhwIjoxNzgwNDEyMzI4fQ.HyRJv0sdfYQ3qoFtyHUiJ-uys5Oxe0zpXsM0t3aHXE4'
+const ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjAxOWU3ZTcxLTNmOTgtNzM2Zi05N2ZmLWJlNGE1MGQ0ZjRjYiIsImVtYWlsIjoiYWJjQGdtYWlsLmNvbSIsImlhdCI6MTc4MDc2NTEzNywiZXhwIjoxNzgwODUxNTM3fQ.H9mlHgdmjinmnyUN_e3xygocEpa_iVYyHMucSFUywz8'
 
 function el(id){ return document.getElementById(id) }
 
@@ -36,7 +35,7 @@ async function createCheckoutSession(){
   resultEl.textContent = 'Đang tạo checkout session...'
   el('createSession').disabled = true
 
-  const PAY_URL = 'http://localhost:8080'
+  const PAY_URL = 'https://sctapgapi.com'
 
   try {
     console.log(ACCESS_TOKEN)

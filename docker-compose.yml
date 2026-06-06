@@ -196,4 +196,7 @@ services:
       listen
       --api-key ${STRIPE_SECRET_KEY}
       --forward-to http://payment_orchestrator:8089/api/stripe-webhook
+    networks:
+      - default
+      - private_net
   

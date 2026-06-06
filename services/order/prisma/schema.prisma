@@ -25,57 +25,30 @@ enum checkout_session_status {
     canceled
 }
 
-model sellers {
-    id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
-    user_id String @db.Uuid @unique
-    stripe_account_id String
-    created_at DateTime @default(now())
-    updated_at DateTime @default(now())
-
-    product products[]
-    order orders[]
-}
-
 model products {
     id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
-    seller_id String @db.Uuid
-    name String @default("Đá")
-    price Int @default(67000)
-    currency String @default("vnd")
+    name String
+    price Int
+    currency String
     stock_quantity Int @default(36) // Số hàng còn
     created_at DateTime @default(now())
     updated_at DateTime @default(now())
 
-    seller sellers @relation(fields: [seller_id], references: [id])
-
-    orders order_items[]
+    orders orders[]
 }
 
 model orders {
     id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
     buyer_id String @db.Uuid
-    seller_id String @db.Uuid
+    product_id String @db.Uuid
     status order_status @default(pending)
     total_amount BigInt
     currency String
     created_at DateTime @default(now())
     updated_at DateTime @default(now())
 
-    seller sellers @relation(fields: [seller_id], references: [id])
-
-    products order_items[]
-    checkout_sessions checkout_sessions_orders[]
-}
-
-model order_items {
-    product_id String @db.Uuid
-    order_id String @db.Uuid
-    quantity Int
-
     product products @relation(fields: [product_id], references: [id])
-    order orders @relation(fields: [order_id], references: [id])
-
-    @@id([product_id, order_id])
+    checkout_sessions checkout_sessions_orders[]
 }
 
 /* Tạo thông tin thanh toán cho giỏ hàng */
@@ -85,7 +58,7 @@ model checkout_sessions {
     total_amount BigInt
     currency String
     status checkout_session_status @default(pending)
-    sellerBreakdowns Json // Thông tin các order item gom theo seller
+    cart_snapshot Json
     expires_at DateTime
     created_at DateTime @default(now())
     updated_at DateTime @default(now())

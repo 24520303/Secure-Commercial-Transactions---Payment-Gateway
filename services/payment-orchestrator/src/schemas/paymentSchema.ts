@@ -5,10 +5,7 @@ export const createPaymentIntentSchema = z.object({
     checkoutSessionId: z.string(),
     amount: z.number().int().positive(),
     currency: z.string(),
-    sellerBreakdowns: z.object({
-        stripeAccountId: z.string(),
-        amount: z.number().int().positive(),
-    }).array()
+    cartSnapshot: z.json()
 })
 
 export type createPaymentIntentSchema = z.infer<typeof createPaymentIntentSchema>
