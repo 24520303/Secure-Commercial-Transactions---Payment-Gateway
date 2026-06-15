@@ -46,27 +46,8 @@ model payment_transactions {
     status payment_transactions_status 
     three_ds_status payment_transactions_three_ds_status?
     idempotency_key String
-    // fraud_score Int 
-    // fraud_action payment_transactions_fraud_action
-    // nonce String @unique
     confirmed_at DateTime?
     stripe_event_id String?
     created_at DateTime @default(now())
-
-    // payment_nonces payment_nonces[]
 }
 
-/*
-Chống replay attack
-*/
-// model payment_nonces {
-//     id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
-//     user_id String
-//     payment_transaction_id String @db.Uuid
-//     used Boolean @default(false)
-//     used_at DateTime? 
-//     expires_at DateTime?
-//     created_at DateTime @default(now())
-
-//     payment_transaction payment_transactions @relation(fields: [payment_transaction_id], references: [id])
-// }

@@ -5,11 +5,15 @@ networks:
     driver: bridge
   private_net:
     driver: bridge
+  pki-internal:
 
 volumes:
   auth_db:
   order_db:
   payment_orchestrator_db:
+  ejbca_db:
+  ejbca-data:
+  pki_db:
 
 services:
   webserver:
@@ -155,6 +159,50 @@ services:
       - payment_orchestrator_db
     restart: unless-stopped
 
+  # Quản lý cert
+  pki:
+    container_name: pki
+    build:
+      context: ./services/pki
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=development
+      - DATABASE_USER=${PKI_DB_USER}
+      - DATABASE_PASSWORD=${PKI_DB_PASSWORD}
+    expose:
+      - 8084
+    networks:
+      - private_net
+    depends_on:
+      - pki_db
+
+  ejbca:
+    build: ./infra/ejbca
+    container_name: ejbca
+    restart: unless-stopped
+    depends_on:
+      - ejbca_db
+    environment:
+      DATABASE_JDBC_URL: "jdbc:postgresql://ejbca_db:5432/ejbca_db"
+      DATABASE_USER: ${EJBCA_DB_USER}
+      DATABASE_PASSWORD: ${EJBCA_DB_PASSWORD}
+      TLS_SETUP_ENABLED: "true"
+    ports:
+      - "9000:9000"
+      - "8443:8443"
+    volumes:
+      - ejbca-data:/mnt/persistent
+    networks:
+      - private_net
+    healthcheck:
+      test: ["CMD", "curl", "-sk", "https://localhost:8443/ejbca/publicweb/healthcheck/ejbcahealth"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
   order_db:
     image: postgres:18-alpine
     container_name: order_db
@@ -186,6 +234,33 @@ services:
     networks:
       - private_net
 
+  ejbca_db:
+    image: postgres:17-alpine
+    container_name: ejbca_db
+    environment:
+      POSTGRES_DB: ejbca_db
+      POSTGRES_USER: ${EJBCA_DB_USER}
+      POSTGRES_PASSWORD: ${EJBCA_DB_PASSWORD}
+    volumes:
+      - ejbca_db:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - private_net
+
+  pki_db:
+    image: postgres:17-alpine
+    container_name: pki_db
+    environment:
+      POSTGRES_DB: pki_db
+      POSTGRES_USER: ${PKI_DB_USER}
+      POSTGRES_PASSWORD: ${PKI_DB_PASSWORD}
+    volumes:
+      - pki_db:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+    networks:
+      - private_net
 
   stripe_cli:
     image: stripe/stripe-cli
@@ -199,4 +274,3 @@ services:
     networks:
       - default
       - private_net
-  
