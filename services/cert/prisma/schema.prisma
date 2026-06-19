@@ -1,0 +1,32 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum cert_status {
+  active
+  exprired // Hết hạn
+  revoked // Bị thu hồi
+}
+
+model certs {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  user_id String @db.Uuid
+  serial_number String @unique // Chuỗi số định danh duy nhất của chứng chỉ do tổ chức phát hành cấp
+  issuer_dn String // Chuỗi định danh chi tiết của bên cấp chứng chỉ
+  subject_dn String // Chuỗi định danh chi tiết của thực thể/người dùng được cấp chứng chỉ
+  cert String // Full file .pem
+  expires_at DateTime  // Ngày hết hạn
+  status cert_status @default(active)
+  revoked_at DateTime?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+}

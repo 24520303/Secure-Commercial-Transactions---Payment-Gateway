@@ -13,7 +13,7 @@ volumes:
   payment_orchestrator_db:
   ejbca_db:
   ejbca-data:
-  pki_db:
+  cert_db:
 
 services:
   webserver:
@@ -87,20 +87,7 @@ services:
       - auth_db
     restart: unless-stopped
 
-  auth_db:
-    image: postgres:18-alpine
-    container_name: auth_db
-    environment:
-      - POSTGRES_DB=auth_db
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=auth_password
-      - PGDATA=/var/lib/postgresql/data/pgdata 
-    volumes:
-      - auth_db:/var/lib/postgresql/data
-    ports:
-      - "5430:5432"
-    networks:
-      - private_net
+
   
   order:
     container_name: order
@@ -160,23 +147,23 @@ services:
     restart: unless-stopped
 
   # Quản lý cert
-  pki:
-    container_name: pki
+  cert:
+    container_name: cert
     build:
-      context: ./services/pki
+      context: ./services/cert
       dockerfile: Dockerfile
     env_file:
       - .env
     environment:
       - NODE_ENV=development
-      - DATABASE_USER=${PKI_DB_USER}
-      - DATABASE_PASSWORD=${PKI_DB_PASSWORD}
+      - DATABASE_USER=${CERT_DB_USER}
+      - DATABASE_PASSWORD=${CERT_DB_PASSWORD}
     expose:
       - 8084
     networks:
       - private_net
     depends_on:
-      - pki_db
+      - cert_db
 
   ejbca:
     build: ./infra/ejbca
@@ -202,6 +189,21 @@ services:
       timeout: 10s
       retries: 10
       start_period: 120s
+
+  auth_db:
+    image: postgres:18-alpine
+    container_name: auth_db
+    environment:
+      - POSTGRES_DB=auth_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=auth_password
+      - PGDATA=/var/lib/postgresql/data/pgdata 
+    volumes:
+      - auth_db:/var/lib/postgresql/data
+    ports:
+      - "5430:5432"
+    networks:
+      - private_net
 
   order_db:
     image: postgres:18-alpine
@@ -248,15 +250,15 @@ services:
     networks:
       - private_net
 
-  pki_db:
-    image: postgres:17-alpine
-    container_name: pki_db
+  cert_db:
+    image: postgres:18-alpine
+    container_name: cert_db
     environment:
-      POSTGRES_DB: pki_db
-      POSTGRES_USER: ${PKI_DB_USER}
-      POSTGRES_PASSWORD: ${PKI_DB_PASSWORD}
+      POSTGRES_DB: cert_db
+      POSTGRES_USER: ${CERT_DB_USER}
+      POSTGRES_PASSWORD: ${CERT_DB_PASSWORD}
     volumes:
-      - pki_db:/var/lib/postgresql/data
+      - cert_db:/var/lib/postgresql/data
     ports:
       - "5434:5432"
     networks:
