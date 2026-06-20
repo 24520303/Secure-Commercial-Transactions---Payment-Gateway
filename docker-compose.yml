@@ -14,6 +14,7 @@ volumes:
   ejbca_db:
   ejbca-data:
   cert_db:
+  receipt_db:
 
 services:
   webserver:
@@ -261,6 +262,20 @@ services:
       - cert_db:/var/lib/postgresql/data
     ports:
       - "5434:5432"
+    networks:
+      - private_net
+
+  receipt_db:
+    image: postgres:18-alpine
+    container_name: receipt_db
+    environment:
+      POSTGRES_DB: receipt_db
+      POSTGRES_USER: ${RECEIPT_DB_USER}
+      POSTGRES_PASSWORD: ${RECEIPT_DB_PASSWORD}
+    volumes:
+      - receipt_db:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
     networks:
       - private_net
 

@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum user_roles {
+  customer
+  merchant
+}
+
+model receipts {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  transaction_id String @db.Uuid @unique
+  buyer_id String @db.Uuid
+  payload Json // Dữ liệu transaction, đơn hàng,...
+  created_at DateTime @default(now())
+
+  signatures receipts_signatures[]
+}
+
+model receipts_signatures {
+  receipt_id String @db.Uuid
+  signer_id String @db.Uuid // Người ký
+  role user_roles
+
+  // Thông tin chữ ký
+  serial_number String
+  algorithm String
+
+  created_at DateTime @default(now())
+
+  receipt receipts @relation(fields: [receipt_id], references: [id])
+
+  @@id([receipt_id, signer_id])
+  @@unique([receipt_id, role]) // 1 bên chỉ ký 1 lần
+}
