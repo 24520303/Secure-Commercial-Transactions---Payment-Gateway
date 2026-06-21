@@ -25,3 +25,17 @@ export async function insertCert(
 
     return cert
 }
+
+export async function getCert(serialNumber: string) {
+    const cert = await prisma.certs.findUnique({
+        where: {
+            serial_number: serialNumber
+        },
+
+        select: {
+            cert: true
+        }
+    })
+
+    return cert
+}

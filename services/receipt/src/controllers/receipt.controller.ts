@@ -40,3 +40,30 @@ export async function getReceipts( req: Request, res: Response ) {
         })
     }
 }
+
+export async function signReceipt( req: Request, res: Response ) {
+    try {
+        const receiptId = req.params.id
+        const { receipt, signedData, userId, role, serialNumber } = req.body
+
+        if (!receiptId || !signedData || !userId || !role || !serialNumber) {
+            return res.status(400).json({ message: 'Missing parameters' })
+        }
+
+        await receiptService.signReceipt(
+            receiptId[0],
+            userId,
+            role,
+            serialNumber,
+            'RSASSA-PKCS1-v1_5-SHA256',
+            signedData,
+            receipt.payload
+        )
+
+        return res.status(200).json({ message: 'Signature accepted' })
+
+    } catch (error:any) {
+        console.log(error)
+        return res.status(500).json({ message: error.message || 'Lỗi server' })
+    }
+}

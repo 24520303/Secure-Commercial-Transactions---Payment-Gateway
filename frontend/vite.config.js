@@ -12,7 +12,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         checkoutPage: path.resolve(__dirname, 'src/checkoutPage/index.html'),
-        checkoutSession: path.resolve(__dirname, 'src/checkoutSession/index.html')
+        checkoutSession: path.resolve(__dirname, 'src/checkoutSession/index.html'),
+        receiptPage: path.resolve(__dirname, 'src/receiptPage/index.html'),
       }
     }
   }

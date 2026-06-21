@@ -39,23 +39,51 @@ export const handleStripeWebhook = async (event: StripeEvent) => {
 
                 select: {
                     id: true,
-                    checkout_session_id: true
+                    checkout_session_id: true,
+                    userId: true,
+                    amount: true,
+                    currency: true
                 }
             })
 
-            // Gọi Order service để tạo order
-            const data = {
-                transactionId: updatedTransaction.id,
-                checkoutSessionId: updatedTransaction.checkout_session_id
-            }
+            console.log('Sau update transaction');
 
-            const response = await fetch(`${PAYMENT_SERVICE_URL}/api/orders/handlePayment`, {
+            // Gọi Order service để tạo order
+            // const data = {
+            //     transactionId: updatedTransaction.id,
+            //     checkoutSessionId: updatedTransaction.checkout_session_id
+            // }
+
+            // const response = await fetch(`${PAYMENT_SERVICE_URL}/api/orders/handlePayment`, {
+            //     method: "POST",
+            //     headers: {
+            //         'Content-Type':  'application/json',
+            //     },
+            //     body: JSON.stringify(data)
+            // })
+
+            // Gọi API tạo receipt
+            const response = await fetch('http://localhost:3001/api/receipts', {
                 method: "POST",
                 headers: {
                     'Content-Type':  'application/json',
                 },
-                body: JSON.stringify(data)
+                body: JSON.stringify({
+                    buyerId: updatedTransaction.userId,
+                    transactionId: updatedTransaction.id,
+                    payload: {
+                        amount: updatedTransaction.amount,
+                        currency: updatedTransaction.currency
+                    }
+                })
             })
+
+            if (response.ok) {
+                console.log('Gọi api receipt thành công')
+            }
+            else {
+                console.log('Lỗi gọi API receipt')
+            }
 
             break
         }            

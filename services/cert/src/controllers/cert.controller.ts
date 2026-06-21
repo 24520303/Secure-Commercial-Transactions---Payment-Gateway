@@ -4,7 +4,7 @@ import {
     enrollWithCsr,
     getCertBySerial
 } from '../services/ejbca.service'
-import { insertCert } from '../services/cert.repository'
+import { insertCert, getCert } from '../services/cert.repository'
 
 
 export async function createCert( req: Request, res: Response ) {
@@ -25,6 +25,24 @@ export async function createCert( req: Request, res: Response ) {
         return res.status(200).json({
             message: 'Tạo certificate thành công!',
             certificate: certData.base64Cert
+        })
+
+    } catch (error) {
+        console.log(error)
+        return res.status(500).json({
+            message: 'Lỗi server'
+        })
+    }
+}
+
+export async function getCertBySerialNumber( req: Request, res: Response ) {
+    try {
+        const serialNumber = req.params.serialNumber
+        const cert = await getCert(serialNumber[0])
+
+
+        return res.status(200).json({
+            certificate: cert?.cert
         })
 
     } catch (error) {

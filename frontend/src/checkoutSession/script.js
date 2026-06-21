@@ -5,7 +5,7 @@ const PRODUCTS = [
 ]
 
 // Provided access token (use exactly as given)
-const ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjAxOWU3ZTcxLTNmOTgtNzM2Zi05N2ZmLWJlNGE1MGQ0ZjRjYiIsImVtYWlsIjoiYWJjQGdtYWlsLmNvbSIsImlhdCI6MTc4MDc2NTEzNywiZXhwIjoxNzgwODUxNTM3fQ.H9mlHgdmjinmnyUN_e3xygocEpa_iVYyHMucSFUywz8'
+const ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjAxOWU3ZTcxLTNmOTgtNzM2Zi05N2ZmLWJlNGE1MGQ0ZjRjYiIsImVtYWlsIjoiYWJjQGdtYWlsLmNvbSIsImlhdCI6MTc4MTk1MTExMywiZXhwIjoxNzgyMDM3NTEzfQ.hF6JqTkTMMymuTMjC7qCoZHpUF89v1XUOdbs6u6uzfQ'
 
 function el(id){ return document.getElementById(id) }
 
